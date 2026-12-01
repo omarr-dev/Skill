@@ -1,77 +1,91 @@
 ---
 name: exam-sprint
-description: Turn any course's slides, past exams, and classmates' notes into a fun, mobile-first interactive study app that targets full marks in the least time. Use when a student shares exam material (slides, past papers, summaries, an exam announcement) and wants to study fast, especially "I know nothing and the exam is tomorrow". Works for any subject and any language.
+description: يحوّل سلايدات أي مادة واختباراتها السابقة وملخصات الزملاء إلى تطبيق مذاكرة تفاعلي ممتع ومصمم للجوال، هدفه الدرجة الكاملة بأقل وقت. استخدمه لما يشارك الطالب مواد اختبار (سلايدات، اختبارات سابقة، ملخصات، إعلان الاختبار) ويبي يذاكر بسرعة، خصوصاً «ما أعرف شي والاختبار بكرة». يشتغل مع أي مادة وأي لغة.
 ---
 
-# Exam Sprint
+# Exam Sprint (سباق الاختبار)
 
-Build a single-page study app that takes a student from zero to exam-ready in the shortest time. The app teaches only what is on the exam, drills it the way the exam asks it, and keeps the student motivated.
+ابنِ تطبيق مذاكرة من صفحة وحدة ينقل الطالب من الصفر إلى الجاهزية للاختبار بأقصر وقت. التطبيق يدرّس فقط اللي في الاختبار، ويدرّب عليه بنفس طريقة أسئلة الاختبار، ويخلي الطالب متحمس.
 
-The student's goal is always the same: **full marks, least time, least effort.** Every decision serves that.
+هدف الطالب دايماً واحد: **الدرجة الكاملة، بأقل وقت، وأقل جهد.** كل قرار يخدم هذا الهدف.
 
-## 0. Before building: check the material (and say what is missing)
+## 0. قبل البناء: افحص المواد (وقل وش الناقص)
 
-1. Read the exam announcement. List exactly which chapters or lectures are covered. Material outside that scope is never taught.
-2. Read every page of every file. Extract the text (`pdftotext -layout`, per page), then render the pages as thumbnails and look at them. Text extraction misses images, diagrams, and **handwritten annotations**.
-3. Hunt for handwritten notes on the slides (iPad/PDF annotations): "came in mid before", "very important", "Q: list two…", "may come as put circle". These are the strongest exam signals you will get. Zoom in to read them, and transcribe each one next to its slide.
-4. Cross-check classmates' notes ("slide 7 is important") against the actual slide numbers. Report mismatches, such as off-by-one numbering caused by a blank slide.
-5. Check for gaps: blank slides, missing chapters, past-exam questions with no matching slide. Then tell the student briefly what is complete, what is missing, and what you will do about it. Ask for anything that blocks building. Do not stop for cosmetic gaps.
-6. If past exams or question collections exist, they drive everything. If the student has none, ask once. Otherwise use the handwritten notes and classmates' notes as the "bank".
+1. اقرأ إعلان الاختبار. اكتب بالضبط أي فصول أو محاضرات داخلة. أي شي خارج هذا النطاق ما يتدرّس أبداً.
+2. اقرأ كل صفحة في كل ملف. استخرج النص (`pdftotext -layout`، صفحة صفحة)، وبعدها حوّل الصفحات لصور مصغرة وشوفها. استخراج النص يفوّت الصور والرسومات و**الملاحظات المكتوبة بخط اليد**.
+3. دوّر على الملاحظات المكتوبة بخط اليد على السلايدات (تعليقات آيباد/PDF): "came in mid before"، "very important"، "Q: list two…"، "may come as put circle". هذي أقوى إشارات للاختبار بتحصلها. كبّر الصورة عشان تقراها، وانسخ كل وحدة جنب السلايد حقها.
+4. طابق ملاحظات الزملاء ("سلايد 7 مهم") مع أرقام السلايدات الفعلية. بلّغ عن أي اختلاف، مثل ترقيم مزاح بواحد بسبب سلايد فاضي.
+5. دوّر على الثغرات: سلايدات فاضية، فصول ناقصة، أسئلة سابقة ما لها سلايد. بعدها قل للطالب باختصار وش الكامل، ووش الناقص، ووش بتسوي فيه. اطلب أي شي يوقّف البناء. لا توقف عشان نواقص شكلية.
+6. إذا فيه اختبارات سابقة أو تجميعات أسئلة، هي اللي تقود كل شي. إذا ما عند الطالب، اسأله مرة وحدة. غير كذا استخدم الملاحظات المكتوبة بخط اليد وملاحظات الزملاء كـ"بنك".
 
-## 1. Analyze how the exam asks
+## 1. حلّل كيف يسأل الاختبار
 
-From the past questions and annotations, classify the question styles (multiple choice, "list N", "define", "explain and give an example", "compare", "identify the picture", scenario questions). Count them. The app trains exactly these styles, in roughly these proportions.
+من الأسئلة السابقة والتعليقات، صنّف أنماط الأسئلة (اختيار من متعدد، "عدّد N"، "عرّف"، "اشرح مع مثال"، "قارن"، "تعرّف على الصورة"، أسئلة سيناريو). عدّها. التطبيق يدرّب على هذي الأنماط بالضبط، وبنفس النسب تقريباً.
 
-For every past question:
-- Keep the **original text** as it appears on the paper. Fix spelling typos only.
-- Check the given answer against the slides. When it is wrong, incomplete (for example, it lists points but the question asks for an explanation), or garbled, write the corrected answer. Mark it ⚠️ and keep the original visible.
-- Map it to the slide and lesson it comes from.
-- Group repeated questions (same concept asked several times) and mark them 🔁 ×N.
+لكل سؤال سابق:
+- خلّ **النص الأصلي** مثل ما هو في الورقة. صحّح الأخطاء الإملائية بس.
+- تحقق من الإجابة المعطاة مقابل السلايدات. إذا كانت غلط، أو ناقصة (مثلاً تعدّد نقاط والسؤال يطلب شرح)، أو مخربطة، اكتب الإجابة المصححة. علّمها بـ ⚠️ وخلّ الأصلية ظاهرة.
+- اربطه بالسلايد والدرس اللي جاء منه.
+- اجمع الأسئلة المكررة (نفس المفهوم انسأل أكثر من مرة) وعلّمها بـ 🔁 ×N.
 
-## 2. Teaching rules (non-negotiable)
+## 2. قواعد التدريس هذي قاعده وحده وقد ما تتناسب مع كل مثال وكل ماده، انت استخدم الي تشوفه واحط كل الطرق الممكنه واستخدم الأفصل والمناسب اكثر، هذا مثال واحد بس
 
-- Assume the student knows nothing. Every question uses only what was already explained.
-- A **Basics** mission comes first: what the course is about, the key vocabulary used everywhere, the exam format, and how to answer each question style (command word = answer size).
-- Every lesson card follows this order:
-  1. **The fact**, in one simple sentence.
-  2. **Why / how.**
-  3. **An example.**
-  4. **A trick** (mnemonic, story, acronym) when something must be memorized.
-  5. Optionally, "**write it like this in the exam**": the exact phrasing to reproduce.
-- Card titles are statements of the fact, never questions about something not yet taught.
-- Put the exam's own question right after the card that teaches it.
-- Anything that must be memorized: understand it first (card), then memorize it fast (drill).
-- Badges: ⭐ important · ✍️ handwritten note on the slide · 🔁 repeated in past exams · 📣 classmates' note.
-- Do not build a lesson that has no slide behind it. If past questions need content with no slide, add a short clearly-labeled card and tell the student.
+- افترض إن الطالب ما يعرف شي. كل سؤال يستخدم بس اللي انشرح قبله.
+- مهمة **الأساسيات** تجي أول: وش المادة، والمصطلحات الأساسية اللي تتكرر في كل مكان، وشكل الاختبار، وكيف تجاوب كل نمط سؤال (كلمة الأمر = حجم الإجابة).
+- كل بطاقة درس تمشي بهذا الترتيب:
+  1. **المعلومة**، بجملة وحدة بسيطة.
+  2. **ليش / كيف.**
+  3. **مثال.**
+  4. **حيلة** (طريقة حفظ، قصة، اختصار) لما يكون فيه شي لازم ينحفظ.
+  5. اختياري: "**اكتبها كذا في الاختبار**": الصياغة اللي تنكتب بالضبط.
+- عناوين البطاقات تكون جملة المعلومة نفسها، مو أسئلة عن شي ما انشرح للحين.
+- حط سؤال الاختبار نفسه مباشرة بعد البطاقة اللي تشرحه.
+- أي شي لازم ينحفظ: افهمه أول (بطاقة)، بعدين احفظه بسرعة (تدريب).
+- الشارات: ⭐ مهم · ✍️ ملاحظة بخط اليد على السلايد · 🔁 مكرر في الاختبارات السابقة · 📣 ملاحظة من الزملاء.
+- لا تبني درس ما وراه سلايد. إذا الأسئلة السابقة تحتاج محتوى ما له سلايد، أضف بطاقة قصيرة معلّمة بوضوح وبلّغ الطالب.
 
-## 3. Language and display
+## 3. اللغة والعرض
 
-- Talk to the student only in their language. Keep technical terms in the exam's language.
-- In right-to-left languages, wrap every left-to-right island (terms, numbers, percentages, years) in `<bdi dir="ltr">`. Do not let short terms wrap mid-phrase (`white-space: nowrap` for short islands). Show exam questions and model answers in an LTR block.
-- **Every abbreviation** (for example, IEEE) is rendered as a small stack everywhere it appears: the abbreviation, its full English name below in small type, and its translation below that in smaller type. Do this automatically with a dictionary and a regex, so nothing is missed. Avoid writing abbreviations you do not want to expand (use full words).
-- Every model answer is shown with the original question above it.
+- كلّم الطالب بلغته بس. خلّ المصطلحات التقنية بلغة الاختبار.
+- في اللغات اللي من اليمين لليسار، لفّ كل جزيرة من اليسار لليمين (مصطلحات، أرقام، نسب، سنوات) بـ `<bdi dir="ltr">`. لا تخلي المصطلحات القصيرة تنكسر بنص العبارة (`white-space: nowrap` للجزر القصيرة). اعرض أسئلة الاختبار والإجابات النموذجية في بلوك LTR.
+- **كل اختصار** (مثلاً IEEE) ينعرض كرصّة صغيرة وين ما ظهر: الاختصار، وتحته اسمه الكامل بالإنجليزي بخط صغير، وتحته ترجمته بخط أصغر. سوّها تلقائياً بقاموس وregex عشان ما يفوتك شي. تجنّب كتابة اختصارات ما تبي تفكّها (استخدم الكلمات الكاملة).
+- كل إجابة نموذجية تنعرض والسؤال الأصلي فوقها.
 
-## 4. App features (the checklist)
+## 4. مزايا التطبيق (قائمة التحقق)
 
-- **Missions** (one per chapter, Basics first), each a sequence of cards and questions with a progress bar, **Previous** (goes to the previous step, never home), **Skip**, and **Next**.
-- **Question bank**: every past question, original text, sortable by paper and by lesson, filters (unsolved / wrong / repeated / written / MCQ), status per question, **Redo mistakes**, Arabic/native explanation, link to its lesson.
-  - MCQ: auto-graded, instant feedback.
-  - Written: optional textarea, reveal model answer, keyword detector ("you mentioned 2 of 3 required points"), then self-grade (got it / half / missed).
-- **Picture identification**: extract the actual images from the slides (`pdfimages`) and ask "identify which type of … is this".
-- **Memorize**: one drill per list that must be written in the exam. Stages: learn (with mnemonic) → pick the right items among distractors (in order for ordered lists; matching for term↔definition) → recall from memory and self-check. Stars 0–3.
-- **60-second sprint** (MCQ rush, combo, time penalty for mistakes) and a **mock exam** (same mix as the real exam, score at the end, self-grade written parts).
-- **Time estimates everywhere**: per card, per question, per mission, per list, remaining time, and two routes: full route and fast route (bank + core lists). Compute from content length; don't hardcode.
-- **Gamification**: points, level titles from the subject's own world, combo streaks with rising sound pitch, confetti, an "approved" stamp at mission end, readiness % ring.
-- **Day / night theme chosen by the student**, not the phone setting.
-- **Mark-as-done button** for missions (students lose progress or study elsewhere); awards the points too.
+- **مهمات** (وحدة لكل فصل، الأساسيات أول)، كل وحدة سلسلة بطاقات وأسئلة مع شريط تقدم، وزر **السابق** (يرجع للخطوة اللي قبل، مو للرئيسية أبداً)، و**تخطّي**، و**التالي**.
+- **بنك الأسئلة**: كل سؤال سابق، بنصه الأصلي، قابل للترتيب حسب الورقة وحسب الدرس، مع فلاتر (ما انحل / غلط / مكرر / مقالي / اختيار من متعدد)، وحالة لكل سؤال، و**أعد الأخطاء**، وشرح بالعربي/بلغة الطالب، ورابط لدرسه.
+  - الاختيار من متعدد: تصحيح تلقائي، وتغذية راجعة فورية.
+  - المقالي: مربع كتابة اختياري، وإظهار الإجابة النموذجية، وكاشف كلمات مفتاحية ("ذكرت 2 من 3 نقاط مطلوبة")، وبعدها تقييم ذاتي (جبتها / نصها / فاتتني).
+- **التعرف على الصور**: استخرج الصور الفعلية من السلايدات (`pdfimages`) واسأل "حدد أي نوع من … هذا".
+- **الحفظ**: تدريب لكل قائمة لازم تنكتب في الاختبار. المراحل: تعلّم (مع طريقة الحفظ) ← اختر العناصر الصح بين المشتتات (بالترتيب للقوائم المرتبة؛ توصيل للمصطلح↔التعريف) ← استرجاع من الذاكرة وتحقق ذاتي. نجوم من 0 إلى 3.
+- **سباق 60 ثانية** (اختيار من متعدد سريع، كومبو، خصم وقت على الأخطاء) و**اختبار تجريبي** (نفس توزيع الاختبار الحقيقي، النتيجة في الأخير، تقييم ذاتي للأجزاء المقالية).
+- **تقديرات الوقت في كل مكان**: لكل بطاقة، ولكل سؤال، ولكل مهمة، ولكل قائمة، والوقت المتبقي، ومساران: المسار الكامل والمسار السريع (البنك + القوائم الأساسية). احسبها من طول المحتوى؛ لا تكتبها ثابتة.
+- **التلعيب**: نقاط، وألقاب مستويات من عالم المادة نفسها، وسلاسل كومبو مع صوت تعلى نبرته، وكونفيتي، وختم "معتمد" في نهاية المهمة، وحلقة نسبة الجاهزية.
+- **ثيم نهاري / ليلي يختاره الطالب**، مو حسب إعداد الجوال.
+- **زر "تم"** للمهمات (الطلاب يضيع تقدمهم أو يذاكرون في مكان ثاني)؛ ويعطي النقاط بعد.
 
-## 5. Technical lessons learned (avoid these bugs)
+## 5. دروس تقنية (تجنّب هذي الأخطاء)
 
-- **Progress sync**: store per-user state in the artifact `db` under `data/users/<id>/progress` with the `user` capability. On load, `get()` the remote doc and merge before subscribing. Merge per item by timestamp (never overwrite a whole state with an older one). On any write error **retry with backoff and show it**; never silently fall back to local-only. Tell the student sync needs them signed in (in Safari, a signed-out public view is local only, and Safari may wipe local storage).
-- **Sound on iPhone**: Web Audio is muted by the silent switch. Generate short WAV blobs and play them with `new Audio(blobURL)`; fall back to Web Audio if that fails. Unlock on the first tap.
-- Test at 360px and 390px width, in both themes, and check `scrollWidth === innerWidth`.
-- Build from small source files (data split by chapter, app split by area) with a tiny build script. Syntax-check with `node --check`, then run one scripted click-through with Playwright that collects console errors.
+- **مزامنة التقدم**: خزّن حالة كل مستخدم في `db` حق الـ artifact تحت `data/users/<id>/progress` مع صلاحية `user`. عند التحميل، سوّ `get()` للمستند البعيد وادمجه قبل الاشتراك. ادمج عنصر عنصر حسب الوقت (لا تستبدل الحالة كلها بحالة أقدم أبداً). عند أي خطأ في الكتابة **أعد المحاولة مع تأخير متزايد وأظهر الخطأ**؛ لا ترجع بصمت للتخزين المحلي بس. قل للطالب إن المزامنة تحتاجه يكون مسجّل دخول (في Safari، العرض العام بدون تسجيل دخول محلي بس، وSafari ممكن يمسح التخزين المحلي).
+- **الصوت على الآيفون**: Web Audio ينكتم بزر الصامت. ولّد ملفات WAV قصيرة كـ blobs وشغّلها بـ `new Audio(blobURL)`؛ وارجع لـ Web Audio إذا فشل. فعّل الصوت مع أول ضغطة.
+- اختبر على عرض 360px و390px، في الثيمين، وتأكد إن `scrollWidth === innerWidth`.
+- ابنِ من ملفات مصدر صغيرة (البيانات مقسمة حسب الفصل، والتطبيق مقسم حسب القسم) مع سكربت بناء صغير. افحص الصياغة بـ `node --check`، وبعدها شغّل جولة نقرات وحدة بسكربت Playwright تجمع أخطاء الكونسول.
 
-## 6. Hand-off
+## 6. التسليم
 
-Give the link, then a short report: what was complete, what you corrected in the past answers (with numbers), what had no slide, the fastest route with its time, and anything the student must do (sign in for sync, unmute). Keep it short.
+أعطِ الرابط، وبعده تقرير قصير: وش كان كامل، ووش صححت في الإجابات السابقة (بالأرقام)، ووش ما كان له سلايد، والمسار الأسرع مع وقته، وأي شي لازم الطالب يسويه (يسجل دخول عشان المزامنة، يشغّل الصوت). خلّه قصير.
+
+##7‪.‬ الزبده ال يبيه الطالب 
+
+الهدف
+عندي اختبار وما أعرف ولا شي عن المادة هذي أول مرة أذاكر ولا قد حضرت ولا محاضرة، تخيل إني ما أعرف شي إذا جيت تشرح، لو إني ما أعرف ولا شي ومرة غبي يكون واضح لي يكون مرة سهل وما ياخذ مني جهد وجداً بسيط ولو فيه شي يحتاج حفظ تحفظني اياه
+وحتى لو كنت ذكي ما يكون مرة ممل 
+أهم شي عندي او هدفي اجيب كامل بأقل جهد ووقت ممكن، بغض النظر عن الوقت المتاح ابي اقصر اقصر اقصر اقصر وقت ممكن
+أبي اجيب كامل، لكني أفتقد الشغف والوقت
+فأبي بأقل وقت وجهد وبساطة وسهولة وراحه
+الحل عندك، انا عطيتك الطلبات او النتايج الي ابيها وانت شف افضل وانسب طريقه لتنفذها. التحدي صعب بس أنت قدها
+ابيه يكون مرة مرة مرة مرة مرة مرة مرة ممتع ومحفز ويشعرني بالإنجاز ومن كثر ما هو ممتع اصير ما ودي اوقف منه
+ويعطيني أدرينالين عالي عالي جدا جداً ويخليني مدمن مذاكره ويخليني اخلص المذاكره كلها في اقل وقت 
+لشخص عمره ٢١
+
